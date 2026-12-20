@@ -19,12 +19,9 @@ Thư viện Jetpack Compose phong cách iOS, token lấy tự động từ Figma
 3. Gradle build `ios-ui` ra file AAR.
 4. Commit token mới về repo, upload artifact `ios-ui-package` (AAR + tokens + SVG). Nhập `release_tag` để tạo GitHub Release.
 
-## Quy ước đặt tên trong Figma
+## Token từ bộ kit Apple iOS 27
 
-- Fill style / Variable màu: `accent`, `background`, `groupedBackground`, `label`, `secondaryLabel`, `fill`, `separator`. Bản tối thêm hậu tố `Dark` (vd `labelDark`). Nếu dùng Variables nhiều mode thì tên sẽ thành `label` + tên mode (vd `labelLight`, `labelDark`), hãy đặt mode là `Light` / `Dark` hoặc sửa `IosTheme.kt` cho khớp.
-- Text style: `largeTitle`, `title`, `headline`, `body`, `footnote`.
-- Icon: component/frame tên `icon/ten-icon`.
-- Token nào không có trong Figma sẽ dùng giá trị iOS mặc định trong `IosTheme.kt`.
+`IosTheme.kt` đã map sang tên style của bộ kit: `colorsBlue` (accent), `backgroundsPrimary`, `labelsPrimary`, `headlineRegular`, `bodyRegular`, `largeTitleEmphasized`... Màu không có trong Figma (nền grouped, nhãn phụ, bản tối) dùng giá trị iOS mặc định. Mọi token khác truy cập qua `FigmaTokens.colors["..."]` và `FigmaTokens.typography["..."]`.
 
 ## Dùng thư viện
 
@@ -39,3 +36,15 @@ IosTheme {
 
 - Không dùng font SF Pro trên Android (giấy phép Apple). Dùng Inter hoặc font hệ thống.
 - Không sao chép nguyên asset Apple; chỉ lấy token từ file Figma của bạn.
+
+## Tải cả dự án Figma
+
+Tab Actions → **Figma Export All** → Run workflow (chọn png/svg/pdf/jpg và scale). Kết quả là artifact `figma-project` gồm:
+
+- `figma/raw/file.json` — toàn bộ cấu trúc file (mọi node, style, component)
+- `figma/export/frames/<trang>/` — ảnh mọi frame cấp cao nhất
+- `figma/export/image-fills/` — ảnh nền đã dùng trong file
+- `figma/export/manifest.json` — danh sách frame, frame nào quá lớn bị bỏ qua
+- `figma/assets/` — icon SVG (node tên `icon/...`)
+
+REST API không xuất được file `.fig` gốc. Muốn file `.fig`, mở file trong Figma bản máy tính hoặc web, chọn menu File → Save local copy.
