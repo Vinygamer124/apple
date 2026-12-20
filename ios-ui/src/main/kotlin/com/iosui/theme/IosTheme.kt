@@ -25,20 +25,24 @@ data class IosTypography(
     val title: TextStyle,
     val headline: TextStyle,
     val body: TextStyle,
+    val callout: TextStyle,
+    val subheadline: TextStyle,
     val footnote: TextStyle,
+    val caption1: TextStyle,
+    val caption2: TextStyle,
 )
 
 // Giá trị mặc định kiểu iOS; nếu Figma có token cùng tên thì ghi đè.
-// Tên token Figma tìm theo camelCase, vd "accent", "background", "label".
+// Tên token theo bộ kit Apple iOS 27: colorsBlue, backgroundsPrimary, labelsPrimary, bodyRegular...
 private fun c(name: String, fallback: Long) = FigmaTokens.color(name, Color(fallback))
 
 fun iosLightColors() = IosColors(
-    accent = c("accent", 0xFF007AFF),
-    background = c("background", 0xFFFFFFFF),
+    accent = c("colorsBlue", 0xFF0088FF),
+    background = c("backgroundsPrimary", 0xFFFFFFFF),
     groupedBackground = c("groupedBackground", 0xFFF2F2F7),
-    label = c("label", 0xFF000000),
+    label = c("labelsPrimary", 0xFF000000),
     secondaryLabel = c("secondaryLabel", 0x993C3C43),
-    fill = c("fill", 0x33787880),
+    fill = c("fillsSecondary", 0x33787880),
     separator = c("separator", 0x4A3C3C43),
 )
 
@@ -52,12 +56,19 @@ fun iosDarkColors() = IosColors(
     separator = c("separatorDark", 0x99545458),
 )
 
+private fun t(name: String, size: Int, weight: Int) =
+    FigmaTokens.text(name, TextStyle(fontSize = size.sp, fontWeight = FontWeight(weight)))
+
 fun iosTypography() = IosTypography(
-    largeTitle = FigmaTokens.text("largeTitle", TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold)),
-    title = FigmaTokens.text("title", TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold)),
-    headline = FigmaTokens.text("headline", TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)),
-    body = FigmaTokens.text("body", TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Normal)),
-    footnote = FigmaTokens.text("footnote", TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal)),
+    largeTitle = t("largeTitleEmphasized", 34, 700),
+    title = t("title2Emphasized", 22, 700),
+    headline = t("headlineRegular", 17, 590),
+    body = t("bodyRegular", 17, 400),
+    callout = t("calloutRegular", 16, 400),
+    subheadline = t("subheadlineRegular", 15, 400),
+    footnote = t("footnoteRegular", 13, 400),
+    caption1 = t("caption1Regular", 12, 400),
+    caption2 = t("caption2Regular", 11, 400),
 )
 
 val LocalIosColors = staticCompositionLocalOf { iosLightColors() }
