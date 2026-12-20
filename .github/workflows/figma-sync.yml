@@ -1,0 +1,75 @@
+name: Figma Sync & Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag để tạo GitHub Release (vd v0.1.0). Để trống nếu chỉ build"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 3 * * 1"   # mỗi thứ Hai 03:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  sync-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lấy design từ Figma
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+          FIGMA_FILE_KEY: ${{ secrets.FIGMA_FILE_KEY }}
+        run: node scripts/figma-fetch.mjs
+
+      - name: Sinh design tokens (JSON + Kotlin)
+        run: node scripts/figma-to-kotlin.mjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Build thư viện (AAR)
+        run: gradle :ios-ui:assembleRelease --no-daemon --stacktrace
+
+      - name: Đóng gói
+        run: |
+          mkdir -p dist
+          cp ios-ui/build/outputs/aar/ios-ui-release.aar dist/ios-ui-release.aar
+          cp figma/tokens.json dist/tokens.json
+          cp ios-ui/src/main/kotlin/com/iosui/generated/FigmaTokens.kt dist/FigmaTokens.kt
+          [ -d figma/assets ] && cp -r figma/assets dist/assets || true
+
+      - name: Lưu token & design về repo
+        run: |
+          git config user.name "figma-sync[bot]"
+          git config user.email "figma-sync@users.noreply.github.com"
+          git add figma/tokens.json ios-ui/src/main/kotlin/com/iosui/generated figma/assets || true
+          git diff --cached --quiet || git commit -m "chore: sync design tokens from Figma"
+          git push || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ui-package
+          path: dist/
+
+      - name: Tạo GitHub Release
+        if: ${{ github.event.inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.event.inputs.release_tag }}" dist/* \
+            --title "${{ github.event.inputs.release_tag }}" \
+            --notes "Tự động đóng gói từ Figma"
