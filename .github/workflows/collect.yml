@@ -5,6 +5,9 @@ on:
       count:
         description: "Số ảnh cần lấy"
         default: "30"
+      trusted_only:
+        description: "Chỉ lấy từ nguồn uy tín (true/false)"
+        default: "false"
 permissions:
   contents: write
 jobs:
@@ -16,13 +19,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python collect_images.py --count ${{ github.event.inputs.count || 30 }}
+      - name: Collect
+        run: |
+          FLAG=""
+          if [ "${{ github.event.inputs.trusted_only }}" = "true" ]; then FLAG="--trusted-only"; fi
+          rm -rf images
+          python collect_images.py --count ${{ github.event.inputs.count || 30 }} $FLAG
       - name: Commit images
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add images
-          git commit -m "Add iOS 27 UI images" || echo "No changes"
+          git add -A images
+          git commit -m "Update iOS 27 UI images" || echo "No changes"
           git push
       - uses: actions/upload-artifact@v4
         with:

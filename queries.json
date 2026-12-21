@@ -1,0 +1,31 @@
+{
+  "groups": [
+    {"category": "system", "quota": 10, "queries": [
+      "iOS 27 home screen", "iOS 27 lock screen", "iOS 27 control center",
+      "iOS 27 notification center", "iOS 27 widgets", "iOS 27 Siri interface",
+      "iOS 27 keyboard", "iOS 27 new design"
+    ]},
+    {"category": "apps", "quota": 20, "queries": [
+      "iOS 27 Messages app", "iOS 27 Safari", "iOS 27 Photos app",
+      "iOS 27 Camera app", "iOS 27 Settings app", "iOS 27 Maps app",
+      "iOS 27 Music app", "iOS 27 Phone app", "iOS 27 Mail app",
+      "iOS 27 Notes app", "iOS 27 Calendar app", "iOS 27 Weather app",
+      "iOS 27 Wallet app", "iOS 27 Health app", "iOS 27 Clock app",
+      "iOS 27 Apple Intelligence app", "iOS 27 app screenshot", "iOS 27 app redesign"
+    ]}
+  ],
+  "trusted_domains": [
+    "apple.com", "9to5mac.com", "macrumors.com", "appleinsider.com", "theverge.com",
+    "techcrunch.com", "macworld.com", "cnet.com", "engadget.com", "tomsguide.com",
+    "wired.com", "imore.com", "gsmarena.com", "zdnet.com", "pcmag.com", "9to5google.com"
+  ],
+  "blocked_domains": [
+    "aliexpress.com", "amazon.com", "ebay.com", "etsy.com", "alamy.com", "shutterstock.com",
+    "istockphoto.com", "dreamstime.com", "freepik.com", "behance.net", "dribbble.com",
+    "youtube.com", "ytimg.com", "facebook.com", "fbcdn.net", "tiktok.com"
+  ],
+  "bad_words": [
+    "wallpaper", "ringtone", "icon pack", "launcher", "android", "jailbreak", "cydia",
+    "theme", "template", "stock photo", "vector", "ios 7", "fake", "ai generated"
+  ]
+}
