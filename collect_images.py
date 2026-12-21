@@ -14,6 +14,13 @@ IOS27 = re.compile(r"\bios\s*[-_ ]?27\b|\bios27\b|\bios_27\b", re.I)
 OTHER_IOS = re.compile(r"\bios\s*[-_ ]?(?!27\b)(\d{1,2})(?:\.\d+)?\b|\bios(?!27)\d{2}\b", re.I)
 
 
+def to_int(v, default=0):
+    try:
+        return int(float(v))
+    except (TypeError, ValueError):
+        return default
+
+
 def domain(url):
     h = urlparse(url or "").netloc.lower()
     return h[4:] if h.startswith("www.") else h
@@ -110,7 +117,8 @@ def main():
             if not url or url in seen:
                 continue
             seen.add(url)
-            if (r.get("width") or 9999) < a.min_width:
+            rw = to_int(r.get("width"), 9999)  # ddgs có thể trả về chuỗi
+            if rw < a.min_width:
                 continue
             if not meta_ok(r, cfg, a.trusted_only):
                 continue
