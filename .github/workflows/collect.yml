@@ -1,15 +1,29 @@
-name: Collect iOS 27 UI images
+name: Tìm kiếm ảnh thông minh
+run-name: "${{ inputs.count }} ảnh: ${{ inputs.keyword }}"
 on:
   workflow_dispatch:
     inputs:
       count:
-        description: "Số ảnh cần lấy"
+        description: "Số ảnh cần collect (1-500)"
+        required: true
         default: "30"
-      trusted_only:
-        description: "Chỉ lấy từ nguồn uy tín (true/false)"
-        default: "false"
+      keyword:
+        description: "Từ khoá (thêm từ đồng nghĩa bằng |)"
+        required: true
+      negative:
+        description: "Từ khoá tiêu cực, KHÔNG muốn lấy (cách nhau dấu phẩy)"
+        required: false
+        default: ""
+      level:
+        description: "Độ chặt của bộ lọc AI"
+        type: choice
+        options: [normal, strict, loose]
+        default: normal
 permissions:
   contents: write
+concurrency:
+  group: collect-images
+  cancel-in-progress: false
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -18,21 +32,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - name: Collect
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: clip-models-v1
+      - name: Cài thư viện
         run: |
-          FLAG=""
-          if [ "${{ github.event.inputs.trusted_only }}" = "true" ]; then FLAG="--trusted-only"; fi
-          rm -rf images
-          python collect_images.py --count ${{ github.event.inputs.count || 30 }} $FLAG
-      - name: Commit images
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Collect
+        env:
+          KEYWORD: ${{ inputs.keyword }}
+          NEGATIVE: ${{ inputs.negative }}
+          COUNT: ${{ inputs.count }}
+          LEVEL: ${{ inputs.level }}
+        run: python collect_images.py --keyword="$KEYWORD" --negative="$NEGATIVE" --count="$COUNT" --level="$LEVEL"
+      - name: Lưu ảnh vào repo
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A images
-          git commit -m "Update iOS 27 UI images" || echo "No changes"
+          git diff --cached --quiet && exit 0
+          git commit -m "Cập nhật ảnh đã thu thập"
+          git pull --rebase
           git push
       - uses: actions/upload-artifact@v4
         with:
-          name: ios27-ui-images
+          name: images-${{ github.run_number }}
           path: images/

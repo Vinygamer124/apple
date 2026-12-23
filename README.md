@@ -1,23 +1,28 @@
-# iOS 27 UI Collector
+# Tìm kiếm ảnh thông minh
 
-Tự động tìm & tải **30 ảnh giao diện iOS 27** (10 system UI + 20 App UI) để đưa cho AI làm tham chiếu thiết kế.
+## Chạy trên GitHub
+Tab **Actions → Tìm kiếm ảnh thông minh → Run workflow**, rồi nhập:
 
-## Chạy
+| Ô | Ví dụ |
+|---|---|
+| Số ảnh cần collect | `50` |
+| Từ khoá | `mèo mướp \| tabby cat` |
+| Từ khoá tiêu cực | `hoạt hình, cartoon, đồ chơi, toy` |
+| Độ chặt | `normal` |
+
+Kết quả nằm trong `images/<từ-khoá>/` và trong Artifacts. Số ảnh thu được hiện ở trang Summary của lần chạy.
+Chạy lại cùng từ khoá sẽ thay thư mục cũ.
+
+## Chạy trên máy
 ```bash
 pip install -r requirements.txt
-python collect_images.py --count 30                 # mặc định
-python collect_images.py --trusted-only             # chỉ Apple/9to5Mac/MacRumors/The Verge...
-python collect_images.py --min-width 800            # lọc ảnh nhỏ hơn
+python collect_images.py --keyword "mèo mướp | tabby cat" --negative "cartoon, toy" --count 50
 ```
-Hoặc: tab **Actions → Collect iOS 27 UI images → Run workflow**.
 
-## Cách lọc chính xác
-1. Tiêu đề / URL trang / URL ảnh **phải có "iOS 27"**.
-2. **Loại** nếu nhắc phiên bản iOS khác (iOS 17, 18, 26...) hay bài so sánh.
-3. Mở trang nguồn, kiểm tra nội dung nhắc iOS 27 nhiều hơn các bản khác.
-4. Loại từ khoá rác (wallpaper, android, theme, stock...) và domain bán hàng/stock.
-5. Ưu tiên nguồn uy tín; loại ảnh nhỏ, trùng, gần giống.
-6. Chia nhóm: `images/system/` và `images/apps/` (Messages, Safari, Photos, Camera, Settings, Maps...).
+## Cách lọc ảnh nhầm
+1. Loại ảnh có từ tiêu cực trong tiêu đề hoặc URL.
+2. AI (CLIP) xem nội dung ảnh: loại ảnh không giống từ khoá, hoặc giống từ tiêu cực.
+3. Loại ảnh nhỏ, lỗi, trùng, gần giống và trang bán ảnh stock.
 
-Tuỳ chỉnh nhóm, hạn mức, domain trong `queries.json`. Nguồn từng ảnh nằm trong `images/manifest.json`.
-Ảnh thuộc bản quyền chủ sở hữu gốc, chỉ dùng tham khảo cá nhân.
+Ghi từ khoá tiêu cực bằng cả tiếng Việt và tiếng Anh để lọc chữ tốt hơn.
+AI vẫn có thể nhầm, nên xem lại ảnh trước khi dùng. Ảnh thuộc bản quyền của chủ sở hữu gốc.
