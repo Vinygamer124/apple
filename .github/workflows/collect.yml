@@ -1,0 +1,85 @@
+name: Tìm kiếm ảnh thông minh
+run-name: "${{ inputs.count }} ảnh: ${{ inputs.keyword }}"
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Số ảnh cần collect (1-500)"
+        required: true
+        default: "30"
+      keyword:
+        description: "Từ khoá (thêm từ đồng nghĩa bằng |)"
+        required: true
+      negative:
+        description: "Từ khoá tiêu cực, KHÔNG muốn lấy (cách nhau dấu phẩy)"
+        required: false
+        default: ""
+      level:
+        description: "Độ chặt của bộ lọc AI"
+        type: choice
+        options: [normal, strict, loose]
+        default: normal
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: "3.12"
+
+      # Thư viện: trúng cache thì bỏ qua bước cài
+      - name: Khôi phục thư viện
+        id: venv
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/venv
+          key: venv-ubuntu24-${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
+      - name: Cài thư viện (chỉ lần đầu)
+        if: steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv ~/venv
+          ~/venv/bin/pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          ~/venv/bin/pip install --no-cache-dir -r requirements.txt
+      - name: Lưu thư viện vào cache
+        if: steps.venv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/venv
+          key: ${{ steps.venv.outputs.cache-primary-key }}
+
+      # Model AI: trúng cache thì bỏ qua bước tải
+      - name: Khôi phục model
+        id: model
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/huggingface
+          key: clip-models-v2
+      - name: Tải model (chỉ lần đầu)
+        if: steps.model.outputs.cache-hit != 'true'
+        run: |
+          ~/venv/bin/python -c "from sentence_transformers import SentenceTransformer as S; S('clip-ViT-B-32'); S('sentence-transformers/clip-ViT-B-32-multilingual-v1')"
+      - name: Lưu model vào cache
+        if: steps.model.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/huggingface
+          key: clip-models-v2
+
+      - name: Collect
+        id: collect
+        env:
+          KEYWORD: ${{ inputs.keyword }}
+          NEGATIVE: ${{ inputs.negative }}
+          COUNT: ${{ inputs.count }}
+          LEVEL: ${{ inputs.level }}
+          HF_HUB_OFFLINE: "1"
+        run: ~/venv/bin/python collect_images.py --keyword="$KEYWORD" --negative="$NEGATIVE" --count="$COUNT" --level="$LEVEL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images-${{ github.run_number }}
+          path: ${{ steps.collect.outputs.folder }}
+          retention-days: 14

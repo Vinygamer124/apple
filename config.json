@@ -1,0 +1,9 @@
+{
+  "blocked_domains": [
+    "aliexpress.com", "amazon.com", "ebay.com", "alamy.com", "shutterstock.com",
+    "istockphoto.com", "dreamstime.com", "gettyimages.com", "123rf.com",
+    "depositphotos.com", "tiktok.com", "facebook.com", "fbcdn.net"
+  ],
+  "variants": ["{q}", "{q} photo", "{q} high resolution", "{q} HD", "{q} real", "{q} close up"],
+  "regions": ["wl-wt", "us-en", "vn-vi"]
+}
